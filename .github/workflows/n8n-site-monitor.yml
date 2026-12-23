@@ -1,0 +1,52 @@
+name: n8n site monitor
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: n8n-site-monitor
+  cancel-in-progress: false
+
+jobs:
+  run-n8n:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: 'false'
+      N8N_USER_FOLDER: ${{ github.workspace }}/.n8n-home
+      N8N_DIAGNOSTICS_ENABLED: 'false'
+      N8N_VERSION_NOTIFICATIONS_ENABLED: 'false'
+      N8N_TEMPLATES_ENABLED: 'false'
+      GENERIC_TIMEZONE: Africa/Algiers
+      SMTP_USER: ${{ secrets.SMTP_USER }}
+      SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install n8n
+        run: npm install --no-audit --no-fund
+
+      - name: Generate one-run encryption key
+        run: echo "N8N_ENCRYPTION_KEY=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
+
+      - name: Generate SMTP credential file from secrets
+        run: node scripts/make-credentials.js
+
+      - name: Import credential and workflow into n8n
+        run: |
+          mkdir -p "$N8N_USER_FOLDER"
+          ./node_modules/.bin/n8n import:credentials --input=data/credentials.json
+          ./node_modules/.bin/n8n import:workflow --input=data/workflow.json
+          rm -f data/credentials.json
+
+      - name: Execute n8n workflow
+        run: ./node_modules/.bin/n8n execute --id=siteMonitorTrial01
