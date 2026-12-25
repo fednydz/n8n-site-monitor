@@ -4,8 +4,10 @@ Runs the n8n workflow in `data/workflow.json` every hour inside GitHub Actions,
 so it works while the home computer is off. This is not a permanent n8n server:
 no editor, no webhooks, each run starts n8n, executes once, then shuts down.
 
-Workflow: Manual Trigger → HTTP Request https://mounirdjouida.com →
-If statusCode != 200 → Send an Email (Gmail SMTP).
+Workflow: Manual Trigger → checks https://mounirdjouida.com, the Blogger blog,
+and https://mounirdjouida.yzz.me in parallel → email alert if any site does
+not return 200 → also checks the blog feed and emails when a new article was
+published within the last 75 minutes.
 
 ## Required repository secrets
 
