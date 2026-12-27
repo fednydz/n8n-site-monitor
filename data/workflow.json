@@ -23,6 +23,11 @@
             "index": 0,
             "node": "خلاصة المدونة",
             "type": "main"
+          },
+          {
+            "index": 0,
+            "node": "فحص MO Cloud Browser",
+            "type": "main"
           }
         ]
       ]
@@ -129,6 +134,40 @@
           {
             "index": 0,
             "node": "تنبيه مقال جديد",
+            "type": "main"
+          }
+        ],
+        []
+      ]
+    },
+    "فحص MO Cloud Browser": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "عادت حصة المتصفح؟ حساب",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "عادت حصة المتصفح؟ حساب": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "عادت حصة المتصفح؟",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "عادت حصة المتصفح؟": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "تنبيه عودة MO Cloud Browser",
             "type": "main"
           }
         ],
@@ -507,6 +546,95 @@
       ],
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1
+    },
+    {
+      "parameters": {
+        "url": "https://mo-cloud-browser.fednydz.workers.dev/health",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "id": "mo-browser-health-01",
+      "name": "فحص MO Cloud Browser",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -240,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const h=new Date().getUTCHours();\nreturn [{json:{notify:h===0&&$json.ok===true&&$json.configured===true,configured:$json.configured===true,utcHour:h}}];"
+      },
+      "id": "mo-browser-reset-01",
+      "name": "عادت حصة المتصفح؟ حساب",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "mo-browser-notify",
+              "leftValue": "={{ $json.notify }}",
+              "operator": {
+                "operation": "true",
+                "type": "boolean"
+              },
+              "rightValue": true
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        },
+        "options": {}
+      },
+      "id": "mo-browser-if-01",
+      "name": "عادت حصة المتصفح؟",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "emailFormat": "text",
+        "fromEmail": "={{ $env.SMTP_USER }}",
+        "subject": "عادت دقائق MO Cloud Browser للعمل",
+        "text": "=تجددت حصة الخطة المجانية (10 دقائق متصفح) لليوم الجديد.\n\nافتح متصفحك السحابي: https://mo-cloud-browser.fednydz.workers.dev\n\nتذكير: الجلسة المفتوحة تستهلك الوقت حتى وهي خاملة، فأغلقها عند الانتهاء.",
+        "toEmail": "={{ $env.SMTP_USER }}"
+      },
+      "id": "mo-browser-email-01",
+      "name": "تنبيه عودة MO Cloud Browser",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        480,
+        520
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "gmailSmtpCred01",
+          "name": "Gmail SMTP"
+        }
+      }
     }
   ],
   "settings": {
