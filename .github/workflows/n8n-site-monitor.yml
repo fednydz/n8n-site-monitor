@@ -54,6 +54,11 @@ jobs:
       - name: Check new YouTube subscribers
         run: python3 scripts/check_subs.py
 
+      - name: Check likes and comments
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+        run: python3 scripts/check_engagement.py
       - name: Save subscriber count state
         run: |
           if [ -n "$(git status --porcelain state/)" ]; then
