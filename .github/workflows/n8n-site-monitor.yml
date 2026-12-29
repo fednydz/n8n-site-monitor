@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: n8n-site-monitor
@@ -50,3 +50,16 @@ jobs:
 
       - name: Execute n8n workflow
         run: ./node_modules/.bin/n8n execute --id=siteMonitorTrial01
+
+      - name: Check new YouTube subscribers
+        run: python3 scripts/check_subs.py
+
+      - name: Save subscriber count state
+        run: |
+          if [ -n "$(git status --porcelain state/subs.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add state/subs.json
+            git commit -m "Update subscriber count state"
+            git push
+          fi
