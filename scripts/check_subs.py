@@ -26,7 +26,18 @@ def send_email(subject, body):
         s.login(user, pw)
         s.send_message(msg)
 
+def fetch_fb_followers():
+    req = urllib.request.Request("https://www.facebook.com/mounirdjouid",
+        headers={"User-Agent": "Mozilla/5.0", "Accept-Language": "en"})
+    html = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
+    m = re.search(r"([\d.,]+)\s*([KMB]?)\s*followers", html)
+    if not m:
+        raise RuntimeError("follower count not found in page")
+    num = float(m.group(1).replace(",", ""))
+    return int(num * {"": 1, "K": 1_000, "M": 1_000_000, "B": 1_000_000_000}[m.group(2)])
+
 def main():
+    check_fb()
     count = fetch_count()
     old = None
     if os.path.exists(STATE):
@@ -41,6 +52,28 @@ def main():
         print("alert sent")
     os.makedirs(os.path.dirname(STATE), exist_ok=True)
     json.dump({"count": count}, open(STATE, "w"))
+
+FB_STATE = os.path.join(os.path.dirname(__file__), "..", "state", "fb_followers.json")
+
+def check_fb():
+    try:
+        count = fetch_fb_followers()
+    except Exception as e:
+        print(f"fb check failed: {e}")
+        return
+    old = None
+    if os.path.exists(FB_STATE):
+        old = json.load(open(FB_STATE)).get("count")
+    print(f"fb followers now={count} stored={old}")
+    if old is not None and count > old:
+        send_email(
+            f"متابع جديد لصفحة فيسبوك: صار العدد {count}",
+            f"زاد عدد متابعي صفحة Mounir djouida Mabrouk من {old} إلى {count}.\n"
+            "https://www.facebook.com/mounirdjouid",
+        )
+        print("fb alert sent")
+    os.makedirs(os.path.dirname(FB_STATE), exist_ok=True)
+    json.dump({"count": count}, open(FB_STATE, "w"))
 
 if __name__ == "__main__":
     main()
