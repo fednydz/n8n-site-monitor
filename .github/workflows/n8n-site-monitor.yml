@@ -60,6 +60,8 @@ jobs:
         run: ./node_modules/.bin/n8n execute --id=siteMonitorTrial01
 
       - name: Check new YouTube subscribers
+        env:
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
         run: python3 scripts/check_subs.py
 
       - name: Check likes and comments
