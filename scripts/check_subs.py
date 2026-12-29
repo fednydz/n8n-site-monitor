@@ -27,6 +27,14 @@ def send_email(subject, body):
         s.send_message(msg)
 
 def fetch_fb_followers():
+    token = os.environ.get("FB_PAGE_TOKEN", "").strip()
+    if token:
+        import urllib.parse
+        url = ("https://graph.facebook.com/v21.0/1008046595720387"
+               f"?fields=followers_count&access_token={token}")
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        data = json.load(urllib.request.urlopen(req, timeout=30))
+        return int(data["followers_count"])
     req = urllib.request.Request("https://www.facebook.com/mounirdjouid",
         headers={"User-Agent": "Mozilla/5.0", "Accept-Language": "en"})
     html = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
